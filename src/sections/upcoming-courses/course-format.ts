@@ -1,4 +1,4 @@
-import type { AvailableCourse } from '../../types/enrollment';
+import type { AvailableCourse, EnrollmentStatus } from '../../types/enrollment';
 
 const dateTime = new Intl.DateTimeFormat('vi-VN', {
   timeZone: 'Asia/Ho_Chi_Minh',
@@ -7,6 +7,17 @@ const dateTime = new Intl.DateTimeFormat('vi-VN', {
 });
 const date = new Intl.DateTimeFormat('vi-VN', { timeZone: 'Asia/Ho_Chi_Minh', dateStyle: 'short' });
 const currency = new Intl.NumberFormat('vi-VN', { style: 'currency', currency: 'VND', maximumFractionDigits: 2 });
+
+const enrollmentStatuses = {
+  pending: { label: 'Chờ thanh toán', tone: 'upcoming' },
+  confirmed: { label: 'Đã xác nhận', tone: 'success' },
+  cancelled: { label: 'Đã hủy', tone: 'neutral' },
+  expired: { label: 'Hết hạn', tone: 'neutral' },
+};
+
+export function enrollmentStatusInfo(status: EnrollmentStatus | null) {
+  return (status && enrollmentStatuses[status]) || { label: 'Chưa có trạng thái', tone: 'neutral' };
+}
 
 export function formatCourseDate(value: string | null, includeTime = false) {
   if (!value) return '—';

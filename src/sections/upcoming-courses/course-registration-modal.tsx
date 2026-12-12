@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom';
 import { registerForCourse } from '../../services/enrollment-service';
 import type { AvailableCourse, CourseEnrollment } from '../../types/enrollment';
 import { CourseDetails, CourseDialog } from './course-details';
-import { courseAvailability } from './course-format';
+import { courseAvailability, enrollmentStatusInfo } from './course-format';
 
 type Props = {
   course: AvailableCourse;
@@ -17,7 +17,9 @@ export function CourseRegistrationModal({ course, stillListed, onClose, onUpdate
   const [pending, setPending] = useState(false);
   const [result, setResult] = useState<CourseEnrollment | null>(null);
   const [error, setError] = useState('');
-  const { label, tone, canRegister } = courseAvailability(result ? { ...course, isRegistered: true } : course);
+  const availability = courseAvailability(course);
+  const { label, tone } = result ? enrollmentStatusInfo(result.enrollmentStatus) : availability;
+  const canRegister = !result && availability.canRegister;
 
   async function submit() {
     if (submitting.current || !canRegister || !stillListed || result) return;
@@ -52,7 +54,7 @@ export function CourseRegistrationModal({ course, stillListed, onClose, onUpdate
       )}
     >
       <CourseDetails course={result ? { ...course, registeredCount: result.registeredCount } : course} />
-      {result && <p className="success" role="status">Đăng ký khóa học thành công.</p>}
+      {result && <p className="success" role="status">Đã ghi nhận đăng ký khóa học.</p>}
       {error && <p className="error" role="alert">{error}</p>}
       {!stillListed && !error && !result && <p className="error" role="alert">Khóa học đã rời danh sách đăng ký.</p>}
     </CourseDialog>

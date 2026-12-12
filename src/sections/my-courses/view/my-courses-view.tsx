@@ -2,18 +2,11 @@ import { useEffect, useState } from 'react';
 import { getMyEnrollmentDetail, getMyEnrollments } from '../../../services/enrollment-service';
 import type { EnrollmentStatus, MyEnrollment, MyEnrollmentDetail } from '../../../types/enrollment';
 import { CourseDetails, CourseDialog } from '../../upcoming-courses/course-details';
-import { formatCourseDate } from '../../upcoming-courses/course-format';
+import { enrollmentStatusInfo, formatCourseDate } from '../../upcoming-courses/course-format';
 import '../../upcoming-courses/upcoming-courses.css';
 
-const statuses = {
-  pending: { label: 'Chờ xác nhận', tone: 'upcoming' },
-  confirmed: { label: 'Đã xác nhận', tone: 'success' },
-  cancelled: { label: 'Đã hủy', tone: 'neutral' },
-  expired: { label: 'Hết hạn', tone: 'neutral' },
-};
-
 function EnrollmentBadge({ status }: { status: EnrollmentStatus | null }) {
-  const { label, tone } = (status && statuses[status]) || { label: 'Chưa có trạng thái', tone: 'neutral' };
+  const { label, tone } = enrollmentStatusInfo(status);
   return <span className={`pks-course-status ${tone}`}>{label}</span>;
 }
 

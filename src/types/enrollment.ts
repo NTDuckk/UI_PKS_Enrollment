@@ -19,12 +19,13 @@ export type AvailableCourse = CourseInfo & {
   isRegistered: boolean;
 };
 
+export type EnrollmentStatus = 'pending' | 'confirmed' | 'cancelled' | 'expired';
+
 export type CourseEnrollment = {
   enrollmentId: string;
+  enrollmentStatus: EnrollmentStatus;
   registeredCount: number;
 };
-
-export type EnrollmentStatus = 'pending' | 'confirmed' | 'cancelled' | 'expired';
 
 export type MyEnrollment = {
   enrollmentId: string;
