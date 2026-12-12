@@ -3,6 +3,8 @@ import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '../../contexts/auth-context';
 import { register } from '../../services/auth-service';
 
+const passwordRequirements = 'Dùng mật khẩu từ 8 đến 128 ký tự, có ít nhất một chữ in hoa, một chữ số và một ký tự đặc biệt (ví dụ !, @ hoặc #).';
+
 export function AuthForm({ mode }: { mode: 'login' | 'register' }) {
   const { signIn } = useAuth();
   const navigate = useNavigate();
@@ -25,9 +27,16 @@ export function AuthForm({ mode }: { mode: 'login' | 'register' }) {
     const password = String(form.get('password'));
 
     setError('');
-    if (isRegistration && password !== form.get('confirmPassword')) {
-      setError('Mật khẩu xác nhận không khớp.');
-      return;
+    if (isRegistration) {
+      if ([...password].length < 8 || password.length > 128 ||
+        !/\p{Lu}/u.test(password) || !/\p{Nd}/u.test(password) || !/[\p{P}\p{S}]/u.test(password)) {
+        setError(passwordRequirements);
+        return;
+      }
+      if (password !== form.get('confirmPassword')) {
+        setError('Mật khẩu xác nhận không khớp.');
+        return;
+      }
     }
 
     setBusy(true);
@@ -70,12 +79,13 @@ export function AuthForm({ mode }: { mode: 'login' | 'register' }) {
           <span className="password-field">
             <input id="password" name="password" type={showPassword ? 'text' : 'password'} disabled={busy} required
               autoComplete={isRegistration ? 'new-password' : 'current-password'}
-              minLength={isRegistration ? 8 : undefined} maxLength={128} />
+              aria-describedby={isRegistration ? 'password-requirements' : undefined} maxLength={128} />
             <button type="button" className="password-toggle" aria-pressed={showPassword} disabled={busy}
               onClick={() => setShowPassword((shown) => !shown)}>
               {showPassword ? 'Ẩn' : 'Hiện'}
             </button>
           </span>
+          {isRegistration && <small id="password-requirements">{passwordRequirements}</small>}
         </div>
         {isRegistration && (
           <label>Xác nhận mật khẩu
