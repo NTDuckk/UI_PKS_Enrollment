@@ -1,11 +1,10 @@
 import type { AvailableCourse, EnrollmentStatus } from '../../types/enrollment';
 
-const dateTime = new Intl.DateTimeFormat('vi-VN', {
+const dateTime = new Intl.DateTimeFormat('en-GB', {
   timeZone: 'Asia/Ho_Chi_Minh',
-  dateStyle: 'short',
-  timeStyle: 'short',
+  year: 'numeric', month: '2-digit', day: '2-digit',
+  hour: '2-digit', minute: '2-digit', hourCycle: 'h23',
 });
-const date = new Intl.DateTimeFormat('vi-VN', { timeZone: 'Asia/Ho_Chi_Minh', dateStyle: 'short' });
 const currency = new Intl.NumberFormat('vi-VN', { style: 'currency', currency: 'VND', maximumFractionDigits: 2 });
 
 const enrollmentStatuses = {
@@ -21,8 +20,12 @@ export function enrollmentStatusInfo(status: EnrollmentStatus | null) {
 
 export function formatCourseDate(value: string | null, includeTime = false) {
   if (!value) return '—';
-  const instant = new Date(`${value}+07:00`);
-  return Number.isNaN(instant.getTime()) ? '—' : (includeTime ? dateTime : date).format(instant);
+  const hasOffset = /(?:Z|[+-]\d{2}:\d{2})$/.test(value);
+  const instant = new Date(hasOffset ? value : `${value}+07:00`);
+  if (Number.isNaN(instant.getTime())) return '—';
+  const { year, month, day, hour, minute } = Object.fromEntries(dateTime.formatToParts(instant).map(({ type, value }) => [type, value]));
+  const date = `${year}-${month}-${day}`;
+  return includeTime ? `${date} ${hour}:${minute}` : date;
 }
 
 export function formatCoursePrice(value: number) {

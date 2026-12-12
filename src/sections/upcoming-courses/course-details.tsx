@@ -45,11 +45,13 @@ export function CourseDialog({ title, badge, children, actions, pending = false,
       onClose={onClose}
       onCancel={(event) => { if (pending) event.preventDefault(); }}
     >
-      <div className="pks-course-dialog-heading">
-        <h2 id={titleId}>{title}</h2>
-        {badge}
+      <div className="pks-course-dialog-body">
+        <div className="pks-course-dialog-heading">
+          <h2 id={titleId}>{title}</h2>
+          {badge}
+        </div>
+        {children}
       </div>
-      {children}
       <div className="pks-course-dialog-actions">
         <button type="button" className="pks-course-secondary" disabled={pending} onClick={() => dialogRef.current?.close()}>
           Đóng

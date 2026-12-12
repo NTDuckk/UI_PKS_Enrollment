@@ -3,7 +3,8 @@ import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '../../contexts/auth-context';
 import { register } from '../../services/auth-service';
 
-const passwordRequirements = 'Dùng mật khẩu từ 8 đến 128 ký tự, có ít nhất một chữ in hoa, một chữ số và một ký tự đặc biệt (ví dụ !, @ hoặc #).';
+const passwordRequirements = 'Mật khẩu phải có ít nhất 8 ký tự, gồm một chữ in hoa, một chữ số và một ký tự đặc biệt (ví dụ !, @ hoặc #).';
+const maxPasswordBytes = 72;
 
 export function AuthForm({ mode }: { mode: 'login' | 'register' }) {
   const { signIn } = useAuth();
@@ -28,7 +29,11 @@ export function AuthForm({ mode }: { mode: 'login' | 'register' }) {
 
     setError('');
     if (isRegistration) {
-      if ([...password].length < 8 || password.length > 128 ||
+      if (new TextEncoder().encode(password).length > maxPasswordBytes) {
+        setError('Mật khẩu đăng ký tối đa 72 byte UTF-8. Vui lòng nhập mật khẩu ngắn hơn.');
+        return;
+      }
+      if ([...password].length < 8 ||
         !/\p{Lu}/u.test(password) || !/\p{Nd}/u.test(password) || !/[\p{P}\p{S}]/u.test(password)) {
         setError(passwordRequirements);
         return;
@@ -85,7 +90,7 @@ export function AuthForm({ mode }: { mode: 'login' | 'register' }) {
               {showPassword ? 'Ẩn' : 'Hiện'}
             </button>
           </span>
-          {isRegistration && <small id="password-requirements">{passwordRequirements}</small>}
+          {isRegistration && <small id="password-requirements">{passwordRequirements} Tối đa {maxPasswordBytes} byte UTF-8.</small>}
         </div>
         {isRegistration && (
           <label>Xác nhận mật khẩu

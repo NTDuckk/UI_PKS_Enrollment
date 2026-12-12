@@ -6,7 +6,7 @@ export function ProfileView({ user }: { user: User }) {
   const fields = [
     { label: 'Họ và tên', value: user.name },
     { label: 'Giới tính', value: user.gender },
-    { label: 'Ngày sinh', value: user.birthDate?.split('-').reverse().join('/') },
+    { label: 'Ngày sinh', value: user.birthDate },
     { label: 'Email', value: user.email },
     { label: 'Số điện thoại', value: user.phone },
   ];
