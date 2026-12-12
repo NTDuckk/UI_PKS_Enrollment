@@ -1,0 +1,25 @@
+import type { AvailableCourse } from '../../types/enrollment';
+
+const dateTime = new Intl.DateTimeFormat('vi-VN', {
+  timeZone: 'Asia/Ho_Chi_Minh',
+  dateStyle: 'short',
+  timeStyle: 'short',
+});
+const date = new Intl.DateTimeFormat('vi-VN', { timeZone: 'Asia/Ho_Chi_Minh', dateStyle: 'short' });
+const currency = new Intl.NumberFormat('vi-VN', { style: 'currency', currency: 'VND', maximumFractionDigits: 2 });
+
+export function formatCourseDate(value: string, includeTime = false) {
+  const instant = new Date(`${value}+07:00`);
+  return Number.isNaN(instant.getTime()) ? '—' : (includeTime ? dateTime : date).format(instant);
+}
+
+export function formatCoursePrice(value: number) {
+  return currency.format(value);
+}
+
+export function courseAvailability(course: AvailableCourse) {
+  if (course.isRegistered) return { label: 'Đã đăng ký', tone: 'success', canRegister: false };
+  if (course.status === 'upcoming') return { label: 'Sắp mở', tone: 'upcoming', canRegister: false };
+  if (course.registeredCount >= course.capacity) return { label: 'Hết chỗ', tone: 'full', canRegister: false };
+  return { label: 'Còn chỗ', tone: 'success', canRegister: true };
+}

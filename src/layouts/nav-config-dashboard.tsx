@@ -18,4 +18,14 @@ export const navData: NavItem[] = [
       </svg>
     ),
   },
+  {
+    title: 'Đăng ký khóa học',
+    path: '/upcoming-courses',
+    icon: (
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
+        <rect x="3" y="5" width="18" height="16" rx="2" />
+        <path d="M3 10h18M8 3v4m8-4v4m-8 9 2 2 5-5" strokeLinecap="round" strokeLinejoin="round" />
+      </svg>
+    ),
+  },
 ];

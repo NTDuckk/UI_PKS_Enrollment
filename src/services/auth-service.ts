@@ -1,6 +1,6 @@
 import type { Credentials, Registration, User } from '../types/auth';
 
-async function request<T>(path: string, body?: object, signal?: AbortSignal, unauthenticated?: T): Promise<T> {
+export async function request<T>(path: string, body?: object, signal?: AbortSignal, unauthenticated?: T): Promise<T> {
   const response = await fetch(`/api/auth/${path}`, {
     method: body ? 'POST' : 'GET',
     headers: body ? { 'Content-Type': 'application/json' } : undefined,

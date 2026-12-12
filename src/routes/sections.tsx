@@ -5,6 +5,7 @@ import { ProfilePage } from '../pages/profile';
 import { ResendVerificationPage } from '../pages/resend-verification';
 import { SignInPage } from '../pages/sign-in';
 import { SignUpPage } from '../pages/sign-up';
+import { UpcomingCoursesPage } from '../pages/upcoming-courses';
 import { VerifyEmailPage } from '../pages/verify-email';
 import { AuthGuard, GuestGuard } from './components/auth-guard';
 
@@ -24,6 +25,7 @@ export function AppRoutes() {
         <Route element={<DashboardLayout />}>
           <Route index element={<Navigate to="/profile" replace />} />
           <Route path="/profile" element={<ProfilePage />} />
+          <Route path="/upcoming-courses" element={<UpcomingCoursesPage />} />
         </Route>
       </Route>
 
