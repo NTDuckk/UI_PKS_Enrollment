@@ -8,7 +8,8 @@ const dateTime = new Intl.DateTimeFormat('vi-VN', {
 const date = new Intl.DateTimeFormat('vi-VN', { timeZone: 'Asia/Ho_Chi_Minh', dateStyle: 'short' });
 const currency = new Intl.NumberFormat('vi-VN', { style: 'currency', currency: 'VND', maximumFractionDigits: 2 });
 
-export function formatCourseDate(value: string, includeTime = false) {
+export function formatCourseDate(value: string | null, includeTime = false) {
+  if (!value) return '—';
   const instant = new Date(`${value}+07:00`);
   return Number.isNaN(instant.getTime()) ? '—' : (includeTime ? dateTime : date).format(instant);
 }

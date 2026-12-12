@@ -1,6 +1,7 @@
 import { Navigate, Route, Routes } from 'react-router-dom';
 import { AuthLayout } from '../layouts/auth/layout';
 import { DashboardLayout } from '../layouts/dashboard';
+import { MyCoursesPage } from '../pages/my-courses';
 import { ProfilePage } from '../pages/profile';
 import { ResendVerificationPage } from '../pages/resend-verification';
 import { SignInPage } from '../pages/sign-in';
@@ -26,6 +27,7 @@ export function AppRoutes() {
           <Route index element={<Navigate to="/profile" replace />} />
           <Route path="/profile" element={<ProfilePage />} />
           <Route path="/upcoming-courses" element={<UpcomingCoursesPage />} />
+          <Route path="/my-courses" element={<MyCoursesPage />} />
         </Route>
       </Route>
 

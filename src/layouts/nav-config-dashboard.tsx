@@ -28,4 +28,13 @@ export const navData: NavItem[] = [
       </svg>
     ),
   },
+  {
+    title: 'Khóa học của tôi',
+    path: '/my-courses',
+    icon: (
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
+        <path d="M12 6c-2-2-5-2-9-2v14c4 0 7 0 9 2 2-2 5-2 9-2V4c-4 0-7 0-9 2Zm0 0v14" strokeLinecap="round" strokeLinejoin="round" />
+      </svg>
+    ),
+  },
 ];

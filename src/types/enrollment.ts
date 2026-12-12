@@ -1,4 +1,4 @@
-export type AvailableCourse = {
+export type CourseInfo = {
   id: string;
   name: string;
   subjectName: string;
@@ -10,13 +10,29 @@ export type AvailableCourse = {
   closeDate: string;
   startEnrollDate: string;
   closeEnrollDate: string;
-  status: 'open' | 'upcoming';
   capacity: number;
   registeredCount: number;
+};
+
+export type AvailableCourse = CourseInfo & {
+  status: 'open' | 'upcoming';
   isRegistered: boolean;
 };
 
 export type CourseEnrollment = {
   enrollmentId: string;
   registeredCount: number;
+};
+
+export type EnrollmentStatus = 'pending' | 'confirmed' | 'cancelled' | 'expired';
+
+export type MyEnrollment = {
+  enrollmentId: string;
+  courseName: string;
+  enrolledAt: string | null;
+  enrollmentStatus: EnrollmentStatus | null;
+};
+
+export type MyEnrollmentDetail = MyEnrollment & {
+  course: CourseInfo;
 };

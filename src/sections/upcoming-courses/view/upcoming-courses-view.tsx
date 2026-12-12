@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { getAvailableCourses } from '../../../services/enrollment-service';
 import type { AvailableCourse, CourseEnrollment } from '../../../types/enrollment';
 import { CourseCard } from '../course-card';
@@ -15,14 +15,13 @@ export function UpcomingCoursesView() {
   const [selection, setSelection] = useState<AvailableCourse | null>(null);
   const [error, setError] = useState('');
   const [revision, setRevision] = useState(0);
+  const activeRequest = useRef<AbortController | null>(null);
 
   useEffect(() => {
-    let controller: AbortController | undefined;
-
     async function loadCourses() {
-      controller?.abort();
+      activeRequest.current?.abort();
       const request = new AbortController();
-      controller = request;
+      activeRequest.current = request;
       try {
         const data = await getAvailableCourses(request.signal);
         if (!request.signal.aborted) {
@@ -42,7 +41,7 @@ export function UpcomingCoursesView() {
     }, 15_000);
     return () => {
       window.clearInterval(interval);
-      controller?.abort();
+      activeRequest.current?.abort();
     };
   }, [revision]);
 
@@ -52,11 +51,8 @@ export function UpcomingCoursesView() {
 
   function handleUpdated(result?: CourseEnrollment) {
     if (result && selection) {
-      setCourses((previous) => previous?.map((course) =>
-        course.id === selection.id
-          ? { ...course, isRegistered: true, registeredCount: result.registeredCount }
-          : course
-      ) ?? null);
+      activeRequest.current?.abort();
+      setCourses((previous) => previous?.filter((course) => course.id !== selection.id) ?? null);
     }
     refresh();
   }
@@ -73,7 +69,7 @@ export function UpcomingCoursesView() {
         </div>
       )}
       {!courses && !error && <p role="status">Đang tải danh sách khóa học…</p>}
-      {courses?.length === 0 && <p className="pks-course-empty">Chưa có khóa học đang mở hoặc sắp mở trong 3 ngày tới.</p>}
+      {courses?.length === 0 && <p className="pks-course-empty">Không có khóa học để đăng ký.</p>}
       {sections.map(({ status, title }) => {
         const group = courses?.filter((course) => course.status === status);
         if (!group?.length) return null;

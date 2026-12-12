@@ -1,7 +1,9 @@
-import { useEffect, useRef, useState } from 'react';
+import { useRef, useState } from 'react';
+import { Link } from 'react-router-dom';
 import { registerForCourse } from '../../services/enrollment-service';
 import type { AvailableCourse, CourseEnrollment } from '../../types/enrollment';
-import { courseAvailability, formatCourseDate } from './course-format';
+import { CourseDetails, CourseDialog } from './course-details';
+import { courseAvailability } from './course-format';
 
 type Props = {
   course: AvailableCourse;
@@ -11,17 +13,11 @@ type Props = {
 };
 
 export function CourseRegistrationModal({ course, stillListed, onClose, onUpdated }: Props) {
-  const dialogRef = useRef<HTMLDialogElement>(null);
   const submitting = useRef(false);
   const [pending, setPending] = useState(false);
   const [result, setResult] = useState<CourseEnrollment | null>(null);
   const [error, setError] = useState('');
-  const { label, tone, canRegister } = courseAvailability(course);
-
-  useEffect(() => {
-    const dialog = dialogRef.current;
-    if (dialog && !dialog.open) dialog.showModal();
-  }, []);
+  const { label, tone, canRegister } = courseAvailability(result ? { ...course, isRegistered: true } : course);
 
   async function submit() {
     if (submitting.current || !canRegister || !stillListed || result) return;
@@ -42,45 +38,23 @@ export function CourseRegistrationModal({ course, stillListed, onClose, onUpdate
   }
 
   return (
-    <dialog
-      ref={dialogRef}
-      className="pks-course-dialog"
-      aria-labelledby="course-dialog-title"
+    <CourseDialog
+      title={course.name}
+      badge={<span className={`pks-course-status ${tone}`}>{label}</span>}
+      pending={pending}
       onClose={onClose}
-      onCancel={(event) => { if (submitting.current) event.preventDefault(); }}
-    >
-      <div className="pks-course-dialog-heading">
-        <h2 id="course-dialog-title">{course.name}</h2>
-        <span className={`pks-course-status ${tone}`}>{label}</span>
-      </div>
-      <dl className="pks-course-dates">
-        <div><dt>Giảng viên</dt><dd>{course.teacherName}</dd></div>
-        <div><dt>Sĩ số</dt><dd>{course.registeredCount}/{course.capacity} đã đăng ký</dd></div>
-        <div><dt>Mở đăng ký</dt><dd>{formatCourseDate(course.startEnrollDate, true)}</dd></div>
-        <div><dt>Đóng đăng ký</dt><dd>{formatCourseDate(course.closeEnrollDate, true)}</dd></div>
-        <div><dt>Bắt đầu học</dt><dd>{formatCourseDate(course.startDate)}</dd></div>
-        <div><dt>Kết thúc khóa học</dt><dd>{formatCourseDate(course.closeDate)}</dd></div>
-      </dl>
-      {course.content && <div className="pks-course-description" dangerouslySetInnerHTML={{ __html: course.content }} />}
-      {!course.content && course.description && <p className="pks-course-description">{course.description}</p>}
-      {result && <p className="success" role="status">Đăng ký khóa học thành công.</p>}
-      {error && <p className="error" role="alert">{error}</p>}
-      {!stillListed && !error && !result && <p className="error" role="alert">Khóa học đã rời danh sách đăng ký.</p>}
-      <div className="pks-course-dialog-actions">
-        <button
-          type="button"
-          className="pks-course-secondary"
-          disabled={pending}
-          onClick={() => dialogRef.current?.close()}
-        >
-          Đóng
-        </button>
-        {canRegister && stillListed && !result && (
+      actions={result ? <Link className="pks-course-dialog-link" to="/my-courses">Khóa học của tôi</Link> : (
+        canRegister && stillListed && (
           <button type="button" disabled={pending} onClick={submit}>
             {pending ? 'Đang đăng ký…' : 'Xác nhận đăng ký'}
           </button>
-        )}
-      </div>
-    </dialog>
+        )
+      )}
+    >
+      <CourseDetails course={result ? { ...course, registeredCount: result.registeredCount } : course} />
+      {result && <p className="success" role="status">Đăng ký khóa học thành công.</p>}
+      {error && <p className="error" role="alert">{error}</p>}
+      {!stillListed && !error && !result && <p className="error" role="alert">Khóa học đã rời danh sách đăng ký.</p>}
+    </CourseDialog>
   );
 }
