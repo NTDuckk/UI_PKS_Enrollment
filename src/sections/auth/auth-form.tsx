@@ -19,6 +19,7 @@ export function AuthForm({ mode }: { mode: 'login' | 'register' }) {
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    if (busy) return;
     const form = new FormData(event.currentTarget);
     const email = String(form.get('email')).trim();
     const password = String(form.get('password'));
@@ -55,22 +56,22 @@ export function AuthForm({ mode }: { mode: 'login' | 'register' }) {
       {registeredEmail && <p className="success" role="status">Tài khoản đã được tạo. Hãy mở liên kết xác thực trong email trước khi đăng nhập.</p>}
       {verified && <p className="success" role="status">Email đã được xác thực. Bạn có thể đăng nhập.</p>}
       {error && <p className="error" role="alert">{error}</p>}
-      <form onSubmit={submit}>
+      <form onSubmit={submit} aria-busy={busy}>
         {isRegistration && (
           <label>Họ và tên
-            <input name="name" autoComplete="name" required maxLength={255} />
+            <input name="name" autoComplete="name" disabled={busy} required maxLength={255} />
           </label>
         )}
         <label>Email
-          <input name="email" type="email" autoComplete="email" defaultValue={registeredEmail} required maxLength={254} />
+          <input name="email" type="email" autoComplete="email" defaultValue={registeredEmail} disabled={busy} required maxLength={254} />
         </label>
         <div className="password-group">
           <label htmlFor="password">Mật khẩu</label>
           <span className="password-field">
-            <input id="password" name="password" type={showPassword ? 'text' : 'password'} required
+            <input id="password" name="password" type={showPassword ? 'text' : 'password'} disabled={busy} required
               autoComplete={isRegistration ? 'new-password' : 'current-password'}
               minLength={isRegistration ? 8 : undefined} maxLength={128} />
-            <button type="button" className="password-toggle" aria-pressed={showPassword}
+            <button type="button" className="password-toggle" aria-pressed={showPassword} disabled={busy}
               onClick={() => setShowPassword((shown) => !shown)}>
               {showPassword ? 'Ẩn' : 'Hiện'}
             </button>
@@ -78,7 +79,7 @@ export function AuthForm({ mode }: { mode: 'login' | 'register' }) {
         </div>
         {isRegistration && (
           <label>Xác nhận mật khẩu
-            <input name="confirmPassword" type="password" autoComplete="new-password" required maxLength={128} />
+            <input name="confirmPassword" type="password" autoComplete="new-password" disabled={busy} required maxLength={128} />
           </label>
         )}
         <button type="submit" disabled={busy}>{busy ? 'Đang xử lý…' : title}</button>

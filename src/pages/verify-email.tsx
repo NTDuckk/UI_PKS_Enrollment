@@ -10,7 +10,7 @@ export function VerifyEmailPage() {
   const [error, setError] = useState('');
 
   async function confirm() {
-    if (!token) return;
+    if (!token || busy) return;
     setBusy(true);
     setError('');
     try {

@@ -13,14 +13,20 @@ function EnrollmentBadge({ status }: { status: EnrollmentStatus | null }) {
 function MyCourseDialog({ enrollment, onClose }: { enrollment: MyEnrollment; onClose: () => void }) {
   const [detail, setDetail] = useState<MyEnrollmentDetail | null>(null);
   const [error, setError] = useState('');
+  const [loading, setLoading] = useState(true);
   const [attempt, setAttempt] = useState(0);
 
   useEffect(() => {
     const controller = new AbortController();
     getMyEnrollmentDetail(enrollment.enrollmentId, controller.signal).then((response) => {
-      if (!controller.signal.aborted) setDetail(response);
+      if (!controller.signal.aborted) {
+        setDetail(response);
+        setError('');
+      }
     }).catch((loadError: Error) => {
       if (!controller.signal.aborted) setError(loadError.message);
+    }).finally(() => {
+      if (!controller.signal.aborted) setLoading(false);
     });
     return () => controller.abort();
   }, [attempt, enrollment.enrollmentId]);
@@ -29,14 +35,14 @@ function MyCourseDialog({ enrollment, onClose }: { enrollment: MyEnrollment; onC
   return (
     <CourseDialog title={current.courseName} badge={<EnrollmentBadge status={current.enrollmentStatus} />} onClose={onClose}>
       <p className="pks-course-count">Ngày ghi danh {formatCourseDate(current.enrolledAt, true)}</p>
-      {!detail && !error && <p role="status">Đang tải chi tiết khóa học…</p>}
+      {loading && !error && <p role="status">Đang tải chi tiết khóa học…</p>}
       {error && (
         <div className="pks-course-error">
           <p className="error" role="alert">{error}</p>
-          <button type="button" className="pks-course-secondary" onClick={() => {
-            setError('');
+          <button type="button" className="pks-course-secondary" disabled={loading} onClick={() => {
+            setLoading(true);
             setAttempt((previous) => previous + 1);
-          }}>Thử lại</button>
+          }}>{loading ? 'Đang tải lại…' : 'Thử lại'}</button>
         </div>
       )}
       {detail && <CourseDetails course={detail.course} />}
@@ -48,14 +54,20 @@ export function MyCoursesView() {
   const [enrollments, setEnrollments] = useState<MyEnrollment[] | null>(null);
   const [selection, setSelection] = useState<MyEnrollment | null>(null);
   const [error, setError] = useState('');
+  const [loading, setLoading] = useState(true);
   const [attempt, setAttempt] = useState(0);
 
   useEffect(() => {
     const controller = new AbortController();
     getMyEnrollments(controller.signal).then(({ enrollments: rows }) => {
-      if (!controller.signal.aborted) setEnrollments(rows);
+      if (!controller.signal.aborted) {
+        setEnrollments(rows);
+        setError('');
+      }
     }).catch((loadError: Error) => {
       if (!controller.signal.aborted) setError(loadError.message);
+    }).finally(() => {
+      if (!controller.signal.aborted) setLoading(false);
     });
     return () => controller.abort();
   }, [attempt]);
@@ -66,13 +78,13 @@ export function MyCoursesView() {
       {error && (
         <div className="pks-course-error">
           <p className="error" role="alert">{error}</p>
-          <button type="button" className="pks-course-secondary" onClick={() => {
-            setError('');
+          <button type="button" className="pks-course-secondary" disabled={loading} onClick={() => {
+            setLoading(true);
             setAttempt((previous) => previous + 1);
-          }}>Thử lại</button>
+          }}>{loading ? 'Đang tải lại…' : 'Thử lại'}</button>
         </div>
       )}
-      {!enrollments && !error && <p role="status">Đang tải khóa học của bạn…</p>}
+      {loading && !error && <p role="status">Đang tải khóa học của bạn…</p>}
       {enrollments?.length === 0 && <p className="pks-course-empty">Bạn chưa ghi danh khóa học nào.</p>}
       {enrollments && enrollments.length > 0 && (
         <div className="pks-course-grid">

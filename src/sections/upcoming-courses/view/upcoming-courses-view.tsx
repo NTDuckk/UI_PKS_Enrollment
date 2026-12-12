@@ -14,6 +14,7 @@ export function UpcomingCoursesView() {
   const [courses, setCourses] = useState<AvailableCourse[] | null>(null);
   const [selection, setSelection] = useState<AvailableCourse | null>(null);
   const [error, setError] = useState('');
+  const [loading, setLoading] = useState(true);
   const [revision, setRevision] = useState(0);
   const activeRequest = useRef<AbortController | null>(null);
 
@@ -22,6 +23,7 @@ export function UpcomingCoursesView() {
       activeRequest.current?.abort();
       const request = new AbortController();
       activeRequest.current = request;
+      setLoading(true);
       try {
         const data = await getAvailableCourses(request.signal);
         if (!request.signal.aborted) {
@@ -32,6 +34,8 @@ export function UpcomingCoursesView() {
         if (!request.signal.aborted) {
           setError(loadError instanceof Error ? loadError.message : 'Không tải được danh sách khóa học.');
         }
+      } finally {
+        if (!request.signal.aborted) setLoading(false);
       }
     }
 
@@ -46,6 +50,7 @@ export function UpcomingCoursesView() {
   }, [revision]);
 
   function refresh() {
+    setLoading(true);
     setRevision((value) => value + 1);
   }
 
@@ -65,11 +70,13 @@ export function UpcomingCoursesView() {
       {error && (
         <div className="pks-course-error">
           <p className="error" role="alert">{error}</p>
-          <button type="button" className="pks-course-secondary" onClick={refresh}>Thử lại</button>
+          <button type="button" className="pks-course-secondary" disabled={loading} onClick={refresh}>
+            {loading ? 'Đang tải lại…' : 'Thử lại'}
+          </button>
         </div>
       )}
-      {!courses && !error && <p role="status">Đang tải danh sách khóa học…</p>}
-      {courses?.length === 0 && <p className="pks-course-empty">Không có khóa học để đăng ký.</p>}
+      {loading && !courses && !error && <p role="status">Đang tải danh sách khóa học…</p>}
+      {!error && courses?.length === 0 && <p className="pks-course-empty">Không có khóa học để đăng ký.</p>}
       {sections.map(({ status, title }) => {
         const group = courses?.filter((course) => course.status === status);
         if (!group?.length) return null;

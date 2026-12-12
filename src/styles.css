@@ -32,3 +32,6 @@ a { color: #234fb1; font-weight: 650; text-underline-offset: 2px; }
 .error, .success { padding: 10px 12px; border-radius: 8px; }
 .error { background: #fff1f0; color: #9c2521; }
 .success { background: #eaf8ef; color: #1d633a; }
+.pks-auth-toast { position: fixed; right: 16px; bottom: 16px; z-index: 1500; display: flex; align-items: center; gap: 12px; max-width: calc(100% - 32px); padding: 8px 12px; border: 1px solid #b9e6ca; box-shadow: 0 6px 24px #172c4e24; }
+.pks-auth-toast button { min-height: 36px; padding: 4px 8px; background: transparent; color: inherit; }
+.pks-auth-toast button:hover:enabled { background: #d5efdd; }

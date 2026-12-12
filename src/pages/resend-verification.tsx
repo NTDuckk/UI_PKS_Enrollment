@@ -11,6 +11,7 @@ export function ResendVerificationPage() {
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    if (busy) return;
     const form = new FormData(event.currentTarget);
     setBusy(true);
     setStatus('');
@@ -30,9 +31,9 @@ export function ResendVerificationPage() {
       <h1>Gửi lại email xác thực</h1>
       {status && <p className="success" role="status">{status}</p>}
       {error && <p className="error" role="alert">{error}</p>}
-      <form onSubmit={submit}>
+      <form onSubmit={submit} aria-busy={busy}>
         <label>Email
-          <input name="email" type="email" autoComplete="email" defaultValue={initialEmail} required maxLength={254} />
+          <input name="email" type="email" autoComplete="email" defaultValue={initialEmail} disabled={busy} required maxLength={254} />
         </label>
         <button type="submit" disabled={busy}>{busy ? 'Đang gửi…' : 'Gửi lại email'}</button>
       </form>
